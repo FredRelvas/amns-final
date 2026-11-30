@@ -9,6 +9,16 @@ wheels/
 # Virtual environments
 .venv
 
-# Local data and outputs
+# Local data
 data/
-results/
+
+# Outputs: only the summaries and figures of the presented experiments are versioned
+results/*/*
+!results/*/best.csv
+!results/*/compare.csv
+!results/*/effect.csv
+!results/*/rules.csv
+!results/*/breaks.csv
+!results/*/*.png
+results/*/gap.png
+results/*_kest-*/
