@@ -12,13 +12,21 @@ wheels/
 # Local data
 data/
 
-# Outputs: only the summaries and figures of the presented experiments are versioned
+# Outputs: summaries and figures of the presented experiments, plus what
+# run_pn.py --analyze-only reads (results/pn_*/n*)
 results/*/*
 !results/*/best.csv
 !results/*/compare.csv
 !results/*/effect.csv
 !results/*/rules.csv
 !results/*/breaks.csv
+!results/*/gap.csv
+!results/*/gap_by_d.csv
 !results/*/*.png
 results/*/gap.png
+!results/pn_*/n*/
+results/pn_*/n*/*
+!results/pn_*/n*/sweep.csv
+!results/pn_*/n*/rules.csv
+!results/pn_*/n*/best.csv
 results/*_kest-*/

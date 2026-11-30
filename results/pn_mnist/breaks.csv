@@ -25,7 +25,7 @@ True,gmm,elbow,5.226666666666667,,7.84
 True,gmm,gavish_donoho,5.226666666666667,,7.84
 True,gmm,kaiser,5.226666666666667,,7.84
 True,gmm,mp_median,5.226666666666667,,7.84
-True,gmm,mp_sigma1,,0.0784,7.84
+True,gmm,mp_sigma1,,0.0112,7.84
 True,gmm,parallel,5.226666666666667,,7.84
 True,gmm,sem_pca,5.226666666666667,,7.84
 True,gmm,var90,5.226666666666667,,7.84
