@@ -260,7 +260,7 @@ def best_d(curve: pd.DataFrame, frac: float = 0.95) -> dict[str, float]:
 
     d_best is the argmax of the mean. d_plateau is the smallest d whose mean
     reaches frac of the maximum: the curves usually form a plateau and the
-    argmax inside it is noisy (section 4.5 of docs/CONTEXTO_PROJETO.md).
+    argmax inside it is noisy.
     """
     i = int(curve["mean"].to_numpy().argmax())
     best = float(curve["mean"].iloc[i])
@@ -333,9 +333,8 @@ def effect_vs_full(df: pd.DataFrame, score: str, k: float = 1.0) -> pd.DataFrame
     For each seed the difference score(PCA with d) - score(no PCA) is paired:
     same split and same initialization seed, so variation that both share
     cancels out. The margin is k times the standard deviation of the no-PCA
-    score between seeds (k = 1 by default, the group's proposal in section
-    4.3 of docs/CONTEXTO_PROJETO.md); see _classify for the rule, which also
-    requires the paired 95% interval to exclude zero.
+    score between seeds (k = 1 by default, chosen by the group); see _classify
+    for the rule, which also requires the paired 95% interval to exclude zero.
     """
     full = df[df["space"] == "full"].set_index("seed")[score]
     margin = k * float(full.std(ddof=1))
