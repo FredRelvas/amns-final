@@ -58,20 +58,17 @@ Uma repetição (semente `s`, um valor de *d*), feita pelo `run_sweep`:
 - Com d bem abaixo de K − 1, o K sai subestimado: faltam dimensões para separar os grupos (Ding e He, 2004).
 - A partir de d = K − 1, o K-means acerta em todas as sementes. O GMM fica entre 8 e 12. Uma causa possível, não testada, é ele rodar uma vez só.
 
-**Nos dados reais, o K estimado não serve.** No espaço completo, K do menor BIC e da maior silhueta, por semente, com a grade de K indo até 150. Verificação feita à parte: o script e os dados não estão no repositório, e a grade é esparsa (…, 50, 60, 80, 100, 125, 150; no `tumors`, até 80).
+**Nos dados reais, o K estimado depende da grade.** No `digits` (1797 pontos, d = 20, semente 0, o caso do slide 19), K de menor BIC:
 
-| Dataset (classes) | Sementes | BIC, K-means | BIC, GMM | Silhueta, K-means | Silhueta, GMM |
-|---|---|---|---|---|---|
-| sintético (10) | 10 | 10 | 8 a 12 | 10 | 8 a 12 |
-| `digits` (10) | 10 | 50 a 60 | 80 a 100 | 10 a 15 | 8 a 25 |
-| MNIST (10) | 3 | 125 | 150 (teto) | 2 | 2 a 3 |
-| Fashion-MNIST (10) | 3 | 125 a 150 | 150 (teto) | 2 | 2 |
-| `tumors` (11) | 10 | 4 a 5 | 80 (teto) | 2 | 2 |
+| Grade de K | K-means | GMM |
+|---|---|---|
+| 2 a 20 | 20 | 20 |
+| 2 a 30 | 30 | 28 |
+| 2 a 40 | 40 | 28 |
 
-- **O BIC superestima K nas imagens.** Com grades curtas ele para no teto: no `digits`, com d = 20, o K-means escolhe 20, 30 e 40 para tetos de 20, 30 e 40 (o GMM para em 28). Com a grade maior, o BIC do `digits` e o do K-means no MNIST têm mínimo antes do teto.
-- **No `tumors`, o BIC do K-means subestima** (4 a 5).
-- **A silhueta cai para 2 ou 3** no MNIST, no Fashion-MNIST e no `tumors`.
-- **Por quê:** não testamos. Uma explicação possível para o BIC é que as classes reais não são gaussianas esféricas nem diagonais, e várias gaussianas descrevem melhor cada uma.
+- **O BIC do K-means escolhe o maior K testado**, nas três grades. O do GMM para em 28. Os dois ficam longe das 10 classes.
+- A tabela vai até K = 40.
+- Uma explicação possível, não testada, é que as classes reais não são gaussianas esféricas nem diagonais, e várias gaussianas descrevem melhor cada uma.
 
 ## Regras para escolher d (P3, issue #4)
 
@@ -164,11 +161,10 @@ GMM:
 | MNIST (p = 784) | 70 000, 35 000, 10 000, 3500, 1400, 700, 500, 350, 250, 150, 100 | 0,011 a 7,8 | com split em todos; também sem split para n ≤ 3500 |
 | sintético (p = 1000, K = 10, ruído 1, separação 5) | 4000, 2000, 1000, 500, 250, 125 | 0,25 a 8 | com e sem split |
 
-As rodadas do MNIST com 70 000 e 35 000 imagens (p/n 0,011 e 0,022) foram feitas em outra máquina, e os arquivos delas não estão no repositório. As tabelas abaixo e `results/pn_mnist/` começam em p/n 0,078 (10 000 imagens).
-
 - **Acerta ou erra:** a mesma régua da P4, aplicada ao ARI no *d* da regra menos o ARI do `oracle_cv`. Erra quando a diferença é "piora".
 - **Sem sinal (·):** o ARI no melhor *d* fica abaixo da metade do valor no menor p/n. Esses pontos não contam. O corte de 50% é escolha nossa.
 - **Ponto de quebra:** o menor p/n a partir do qual a regra só erra.
+- **Tempo:** no MNIST, as rodadas com n ≥ 350 levaram cerca de 1h25 num i9-14900K (3 processos de 8 threads). Com 32 threads, o OpenBLAS ficou cerca de 20 vezes mais lento nos autovalores. Só as de 70 000 e 35 000 levaram 1h46 num Mac M4.
 
 ### No sintético há ponto de quebra (K-means, com split)
 
@@ -192,25 +188,27 @@ As rodadas do MNIST com 70 000 e 35 000 imagens (p/n 0,011 e 0,022) foram feitas
 
 ### No MNIST com GMM acontece o inverso (com split)
 
-| Regra \ p/n | 0,078 | 0,22 | 0,56 | 1,1 | 1,6 | 2,2 | 3,1 | 5,2 | 7,8 |
-|---|---|---|---|---|---|---|---|---|---|
-| MP, σ² estimado | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | · |
-| MP, σ² = 1 | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | · |
-| análise paralela | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | · |
-| d = K e d = K − 1 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · |
-| 90% da variância | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | · |
-| Kaiser e cotovelo | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | · |
-| sem PCA | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | · |
-| d do MP, σ² estimado | 257 | 206,5 | 164 | 123,5 | 93 | 69 | 52,5 | 32,5 | 22,5 |
-| d da análise paralela | 43 | 39 | 34 | 30 | 26 | 24 | 19,5 | 16 | 13 |
-| melhor d (mediana do `oracle_cv`) | 8 | 11 | 7 | 11 | 93 | 13 | 19 | 9,5 | 6 |
-| ARI no melhor d | 0,32 | 0,33 | 0,32 | 0,26 | 0,27 | 0,24 | 0,19 | 0,19 | 0,14 |
+| Regra \ p/n | 0,011 | 0,022 | 0,078 | 0,22 | 0,56 | 1,1 | 1,6 | 2,2 | 3,1 | 5,2 | 7,8 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| MP, σ² estimado | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | · |
+| MP, σ² = 1 | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | · |
+| análise paralela | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | · |
+| d = K | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · |
+| d = K − 1 | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · |
+| 90% da variância | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | · |
+| Kaiser e cotovelo | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | · |
+| sem PCA | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | · |
+| d do MP, σ² estimado | 326 | 305,5 | 257 | 206,5 | 164 | 123,5 | 93 | 69 | 52,5 | 32,5 | 22,5 |
+| d da análise paralela | 46 | 45 | 43 | 39 | 34 | 30 | 26 | 24 | 19,5 | 16 | 13 |
+| melhor d (mediana do `oracle_cv`) | 8 | 21 | 8 | 11 | 7 | 11 | 93 | 13 | 19 | 9,5 | 6 |
+| ARI no melhor d | 0,34 | 0,32 | 0,32 | 0,33 | 0,32 | 0,26 | 0,27 | 0,24 | 0,19 | 0,19 | 0,14 |
 
 - **Com muitos dados as regras de ruído erram:** elas contam muito mais componentes do que o melhor *d*.
-- **Com poucos dados elas acertam, mas isso é evidência fraca de que escolhem bem.** A partir de p/n 1,1 até o sem PCA acerta, com mais de 500 dimensões, e o MP acerta com d = 123,5 contra um melhor *d* de 11. A margem sobe de 0,027 em p/n 0,078 para 0,059 em p/n 5,2, o que indica que o teste perde poder para separar as regras.
-- **O melhor *d* do GMM** fica entre 6 e 19 nesses pontos, exceto 93 em p/n 1,6.
+- **Com poucos dados elas acertam, mas isso é evidência fraca de que escolhem bem.** A partir de p/n 1,1 até o sem PCA acerta, com mais de 500 dimensões, e o MP acerta com d = 123,5 contra um melhor *d* de 11. A margem sobe de 0,022 em p/n 0,011 para 0,059 em p/n 5,2, o que indica que o teste perde poder para separar as regras.
+- **O melhor *d* do GMM** fica entre 6 e 21 nesses pontos, exceto 93 em p/n 1,6.
+- **d = K e d = K − 1 erram um ponto cada**, em p/n 0,011 e 0,022, por pouco: perdas de 0,026 e 0,030, contra margens de 0,022 e 0,028.
 - **Nenhuma regra passa a errar com p/n alto.** A exceção é o MP com σ² = 1, que erra em todos os pontos com sinal.
-- **No K-means com split**, todas as regras acertam de p/n 0,078 a 7,8.
+- **No K-means com split**, todas as regras acertam de p/n 0,011 a 7,8, exceto d = K em 0,011 e 0,022 e d = K − 1 em 0,022. As perdas são de 0,015 a 0,027 e só contam como erro porque a margem, com tantas imagens, é de 0,003 a 0,004.
 
 ### O d muda com p/n? (H2)
 

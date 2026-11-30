@@ -43,11 +43,10 @@ O efeito é a diferença para o sem PCA, com o *d* de cada semente escolhido pel
 
 Ao revisar o material depois da apresentação, encontramos pontos em que o slide simplifica ou passa do que os dados mostram:
 
-- **Slide 19 (BIC):** o gráfico testa K até 40. Com a grade até 150, o BIC do K-means no `digits` tem mínimo em 50 a 60, inclusive com d = 20, o caso do gráfico. Ele superestima K nas imagens, mas nem sempre segue o teto, e no `tumors` com K-means subestima. Que dividir um grupo "sempre compensa" não foi testado.
+- **Slide 19 (BIC):** o gráfico vai até K = 40. Com uma grade maior, o BIC do K-means no `digits` para em 50 a 60: superestima K, mas não segue o teto (verificação à parte, fora do repositório).
 - **Slide 31:** K = 10 vale para quatro datasets; no `tumors`, K = 11. MNIST e Fashion-MNIST usam 10 000 imagens por semente no sweep.
-- **Slides 38 e 42 (p/n):** as rodadas do MNIST com 70 000 e 35 000 imagens não estão no repositório. O gráfico e a tabela do slide 42 começam em 10 000 (p/n 0,078).
 - **Slide 41 (por que quebra):** a explicação vale para o Marchenko-Pastur. A análise paralela ainda escolhe 23 componentes em p/n 2, e d = K e d = K − 1 nem olham os autovalores. Por que essas três também erram ali não foi investigado.
-- **Slide 42 (GMM no MNIST):** o melhor *d* salta para 93 em p/n 1,6. A partir de p/n 1,1 até o sem PCA "acerta", o que indica que parte dos acertos com poucos dados é falta de poder do teste.
+- **Slide 42 (GMM no MNIST):** o gráfico e a tabela começam em 10 000 imagens (p/n 0,078). Com 70 000 e 35 000, as regras de ruído também erram, e d = K e d = K − 1 erram um ponto cada, por pouco. O melhor *d* salta para 93 em p/n 1,6. A partir de p/n 1,1 até o sem PCA "acerta", o que indica que parte dos acertos com poucos dados é falta de poder do teste.
 
 ## Organização
 
@@ -60,9 +59,9 @@ Ao revisar o material depois da apresentação, encontramos pontos em que o slid
 | `src/pcacluster/pn.py`, `scripts/run_pn.py` | p/n e ponto de quebra | P5 (Caio) |
 | `src/pcacluster/plots.py` | figuras | P4 e P5 |
 | `results/<dataset>/` | `best.csv` (melhor *d* e efeito), `compare.csv` (perda de cada regra), `effect.csv`, `rules.csv` e figuras | P4 |
-| `results/pn_<nome>/` | `rules.csv` (acerto por p/n), `breaks.csv` (ponto de quebra) e figura | P5 |
+| `results/pn_<nome>/` | `rules.csv` (acerto por p/n), `breaks.csv` (ponto de quebra), `gap.csv` e `gap_by_d.csv` (overfitting, fora da apresentação) e figura. Em `n*/`, as saídas de cada n | P5 |
 
-Só os resumos e as figuras estão no git. Os dados (`data/`) e as saídas completas (`sweep.csv`) são gerados ao rodar.
+Os dados (`data/`) e os `sweep.csv` da P4 não estão no git: são baixados ou gerados ao rodar. Os da P5 estão, em `results/pn_*/n*/`.
 
 ## Como rodar
 
@@ -92,6 +91,6 @@ uv run python scripts/run_pn.py --name mnist --dataset mnist \
     --ns 70000,35000,10000,3500,1400,700,500,350,250,150,100 --no-split-max 3500
 ```
 
-As rodadas que já terminaram são puladas, e `--analyze-only` só refaz a análise e as figuras. As outras opções estão em `--help`.
+As saídas de cada n já estão no repositório e são puladas. Com `--analyze-only`, o mesmo comando só refaz a análise e as figuras. Para rodar tudo de novo, apague antes `results/pn_*/n*/` (as duas maiores do MNIST levam perto de 2 h num Mac M4). Use sempre a lista completa de `--ns`: as tabelas são reescritas só com os n passados. As outras opções estão em `--help`.
 
 Cada repetição usa uma semente de 0 a 9 para tudo que é aleatório nela (dados, split e inicialização), então pode ser refeita sozinha.
